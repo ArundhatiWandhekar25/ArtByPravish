@@ -1,84 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Hero from '../components/home/Hero';
 import Footer from '../components/layout/Footer';
 import { Palette, Brush, Image, Sparkles } from 'lucide-react';
-
-// Dummy product data
-const dummyProducts = [
-    {
-        id: 1,
-        name: "Sunset Dreams",
-        artist: "Pravish Kumar",
-        price: 12999,
-        category: "Oil Painting",
-        image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=500&h=500&fit=crop",
-        description: "A vibrant oil painting capturing the essence of a golden sunset"
-    },
-    {
-        id: 2,
-        name: "Abstract Emotions",
-        artist: "Pravish Kumar",
-        price: 8999,
-        category: "Acrylic Painting",
-        image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=500&h=500&fit=crop",
-        description: "Bold strokes and vivid colors expressing raw emotions"
-    },
-    {
-        id: 3,
-        name: "Serene Landscape",
-        artist: "Pravish Kumar",
-        price: 15999,
-        category: "Watercolor",
-        image: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=500&h=500&fit=crop",
-        description: "Peaceful countryside scene in delicate watercolors"
-    },
-    {
-        id: 4,
-        name: "Urban Poetry",
-        artist: "Pravish Kumar",
-        price: 10999,
-        category: "Mixed Media",
-        image: "https://images.unsplash.com/photo-1549887534-1541e9326642?w=500&h=500&fit=crop",
-        description: "Contemporary urban art with mixed media techniques"
-    },
-    {
-        id: 5,
-        name: "Floral Symphony",
-        artist: "Pravish Kumar",
-        price: 9999,
-        category: "Oil Painting",
-        image: "https://images.unsplash.com/photo-1578926288207-a90a5366759d?w=500&h=500&fit=crop",
-        description: "Beautiful floral composition in rich oil colors"
-    },
-    {
-        id: 6,
-        name: "Mystic Mountains",
-        artist: "Pravish Kumar",
-        price: 13999,
-        category: "Acrylic Painting",
-        image: "https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=500&h=500&fit=crop",
-        description: "Majestic mountain range with dramatic lighting"
-    },
-    {
-        id: 7,
-        name: "Ocean Whispers",
-        artist: "Pravish Kumar",
-        price: 11999,
-        category: "Watercolor",
-        image: "https://images.unsplash.com/photo-1577083552431-6e5fd01988ec?w=500&h=500&fit=crop",
-        description: "Tranquil ocean waves in soothing watercolor tones"
-    },
-    {
-        id: 8,
-        name: "Golden Hour",
-        artist: "Pravish Kumar",
-        price: 14999,
-        category: "Oil Painting",
-        image: "https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=500&h=500&fit=crop",
-        description: "Captivating golden hour landscape with warm hues"
-    }
-];
+import { productAPI } from '../services/api';
 
 const artCategories = [
     { name: 'Oil Paintings', icon: Palette, color: '#FF6B6B' },
@@ -88,6 +14,30 @@ const artCategories = [
 ];
 
 const Home = () => {
+    const navigate = useNavigate();
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // Fetch products from API when component mounts
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            const data = await productAPI.getAllProducts();
+            setProducts(data);
+            setError(null);
+        } catch (err) {
+            setError('Failed to load products. Please make sure the backend is running.');
+            console.error('Error fetching products:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="home-container">
             <Navbar />
@@ -177,121 +127,181 @@ const Home = () => {
                     }}>
                         Featured Artworks
                     </h2>
-                    <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                        gap: '2rem'
-                    }}>
-                        {dummyProducts.map((product) => (
-                            <div
-                                key={product.id}
+
+                    {/* Loading State */}
+                    {loading && (
+                        <div style={{
+                            textAlign: 'center',
+                            padding: '3rem',
+                            fontSize: '1.2rem',
+                            color: '#64748b'
+                        }}>
+                            Loading artworks...
+                        </div>
+                    )}
+
+                    {/* Error State */}
+                    {error && (
+                        <div style={{
+                            textAlign: 'center',
+                            padding: '3rem',
+                            backgroundColor: '#fee',
+                            borderRadius: '1rem',
+                            color: '#c33'
+                        }}>
+                            <p style={{ marginBottom: '1rem' }}>{error}</p>
+                            <button
+                                onClick={fetchProducts}
                                 style={{
-                                    backgroundColor: 'white',
-                                    borderRadius: '1rem',
-                                    overflow: 'hidden',
-                                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                                    backgroundColor: '#667eea',
+                                    color: 'white',
+                                    padding: '0.75rem 1.5rem',
+                                    borderRadius: '0.5rem',
+                                    border: 'none',
                                     cursor: 'pointer',
-                                    transition: 'all 0.3s ease'
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.transform = 'translateY(-8px)';
-                                    e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.transform = 'translateY(0)';
-                                    e.currentTarget.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                                    fontWeight: '600'
                                 }}
                             >
-                                <div style={{
-                                    width: '100%',
-                                    height: '280px',
-                                    backgroundColor: '#f1f5f9',
-                                    position: 'relative',
-                                    overflow: 'hidden'
-                                }}>
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            objectFit: 'cover'
-                                        }}
-                                    />
+                                Retry
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Products Grid */}
+                    {!loading && !error && (
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                            gap: '2rem'
+                        }}>
+                            {products.map((product) => (
+                                <div
+                                    key={product.id}
+                                    style={{
+                                        backgroundColor: 'white',
+                                        borderRadius: '1rem',
+                                        overflow: 'hidden',
+                                        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s ease'
+                                    }}
+                                    onClick={() => navigate(`/product/${product.id}`)}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-8px)';
+                                        e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                                    }}
+                                >
                                     <div style={{
-                                        position: 'absolute',
-                                        top: '1rem',
-                                        right: '1rem',
-                                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                                        padding: '0.5rem 1rem',
-                                        borderRadius: '2rem',
-                                        fontSize: '0.875rem',
-                                        fontWeight: '600',
-                                        color: '#667eea'
+                                        width: '100%',
+                                        height: '280px',
+                                        backgroundColor: '#f1f5f9',
+                                        position: 'relative',
+                                        overflow: 'hidden'
                                     }}>
-                                        {product.category}
-                                    </div>
-                                </div>
-                                <div style={{ padding: '1.5rem' }}>
-                                    <h3 style={{
-                                        fontSize: '1.25rem',
-                                        fontWeight: 'bold',
-                                        marginBottom: '0.5rem',
-                                        color: '#1e293b'
-                                    }}>
-                                        {product.name}
-                                    </h3>
-                                    <p style={{
-                                        fontSize: '0.875rem',
-                                        color: '#64748b',
-                                        marginBottom: '0.5rem'
-                                    }}>
-                                        by {product.artist}
-                                    </p>
-                                    <p style={{
-                                        fontSize: '0.875rem',
-                                        color: '#475569',
-                                        marginBottom: '1rem',
-                                        lineHeight: '1.5'
-                                    }}>
-                                        {product.description}
-                                    </p>
-                                    <div style={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center'
-                                    }}>
-                                        <span style={{
-                                            fontSize: '1.5rem',
-                                            fontWeight: 'bold',
+                                        <img
+                                            src={product.imageUrl}
+                                            alt={product.name}
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'cover'
+                                            }}
+                                        />
+                                        <div style={{
+                                            position: 'absolute',
+                                            top: '1rem',
+                                            right: '1rem',
+                                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                                            padding: '0.5rem 1rem',
+                                            borderRadius: '2rem',
+                                            fontSize: '0.875rem',
+                                            fontWeight: '600',
                                             color: '#667eea'
                                         }}>
-                                            ₹{product.price.toLocaleString()}
-                                        </span>
-                                        <button style={{
-                                            backgroundColor: '#667eea',
-                                            color: 'white',
-                                            padding: '0.75rem 1.5rem',
-                                            borderRadius: '0.5rem',
-                                            fontWeight: '600',
-                                            border: 'none',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.3s ease'
-                                        }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.backgroundColor = '#5568d3';
+                                            {product.category}
+                                        </div>
+                                    </div>
+                                    <div style={{ padding: '1.5rem' }}>
+                                        <h3 style={{
+                                            fontSize: '1.25rem',
+                                            fontWeight: 'bold',
+                                            marginBottom: '0.5rem',
+                                            color: '#1e293b'
+                                        }}>
+                                            {product.name}
+                                        </h3>
+                                        <p style={{
+                                            fontSize: '0.875rem',
+                                            color: '#64748b',
+                                            marginBottom: '0.5rem'
+                                        }}>
+                                            by {product.artist}
+                                        </p>
+                                        <p style={{
+                                            fontSize: '0.875rem',
+                                            color: '#475569',
+                                            marginBottom: '1rem',
+                                            lineHeight: '1.5'
+                                        }}>
+                                            {product.description}
+                                        </p>
+                                        <div style={{
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center'
+                                        }}>
+                                            <span style={{
+                                                fontSize: '1.5rem',
+                                                fontWeight: 'bold',
+                                                color: '#667eea'
+                                            }}>
+                                                ₹{product.price.toLocaleString()}
+                                            </span>
+                                            <button style={{
+                                                backgroundColor: '#667eea',
+                                                color: 'white',
+                                                padding: '0.75rem 1.5rem',
+                                                borderRadius: '0.5rem',
+                                                fontWeight: '600',
+                                                border: 'none',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.3s ease'
                                             }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.backgroundColor = '#667eea';
-                                            }}
-                                        >
-                                            View Details
-                                        </button>
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    navigate(`/product/${product.id}`);
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.backgroundColor = '#5568d3';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.backgroundColor = '#667eea';
+                                                }}
+                                            >
+                                                View Details
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* No Products Message */}
+                    {!loading && !error && products.length === 0 && (
+                        <div style={{
+                            textAlign: 'center',
+                            padding: '3rem',
+                            fontSize: '1.2rem',
+                            color: '#64748b'
+                        }}>
+                            No artworks found. Please add some products to the database.
+                        </div>
+                    )}
                 </section>
 
                 {/* About Section */}
